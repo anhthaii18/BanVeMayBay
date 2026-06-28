@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý chuyến bay - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="flex-direction: row; align-items: center; gap: 10px;">
+      <img src="/images/logo.png" alt="Skyways Travel" style="height: 40px; border-radius: 4px;">
+      <div>
+        <h2>Skyways</h2>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu chính</div>
+      <a href="/admin/"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="/admin/flights.html" class="active"><span class="nav-icon">✈️</span>Chuyến bay</a>
+      <a href="/admin/bookings.html"><span class="nav-icon">🎫</span>Đặt vé</a>
+      <a href="/admin/airports.html"><span class="nav-icon">🏢</span>Sân bay</a>
+      <a href="/admin/airlines.html"><span class="nav-icon">🛩️</span>Hãng bay</a>
+      <a href="/admin/users.html"><span class="nav-icon">👥</span>Người dùng</a>
+      <a href="/admin/reports.html"><span class="nav-icon">📈</span>Báo cáo</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/"><span class="nav-icon">🏠</span>Về trang chủ</a>
+    </div>
+  </aside>
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-title">
+        <h1>Quản lý chuyến bay</h1>
+        <span class="header-breadcrumb">Admin → Chuyến bay</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="user-avatar" id="adminUserAvatar">A</div>
+        <div>
+          <div class="user-name" id="adminUserName">Admin</div>
+          <div class="user-role">Quản trị viên</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="content-header">
+      <h2>✈️ Danh sách chuyến bay</h2>
+      <button class="btn btn-primary" onclick="openAddFlightModal()">+ Thêm chuyến bay</button>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="filter-bar">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchFlight" placeholder="Tìm theo số hiệu chuyến bay..." oninput="filterFlights()">
+      </div>
+      <select id="filterAirline" onchange="filterFlights()">
+        <option value="">Tất cả hãng bay</option>
+      </select>
+      <select id="filterStatus" onchange="filterFlights()">
+        <option value="">Tất cả trạng thái</option>
+        <option value="scheduled">Đã lên lịch</option>
+        <option value="active">Hoạt động</option>
+        <option value="completed">Hoàn thành</option>
+        <option value="cancelled">Đã hủy</option>
+        <option value="delayed">Trễ</option>
+      </select>
+    </div>
+
+    <!-- Flights Table -->
+    <div class="table-container">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Số hiệu</th>
+              <th>Hãng bay</th>
+              <th>Điểm đi</th>
+              <th>Điểm đến</th>
+              <th>Khởi hành</th>
+              <th>Hạ cánh</th>
+              <th>Ghế trống</th>
+              <th>Giá vé</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="flightsTableBody">
+            <tr class="empty-row"><td colspan="10">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="flightsPagination"></div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Flight Modal -->
+  <div class="modal-overlay" id="flightModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="flightModalTitle">Thêm chuyến bay</h3>
+        <button class="modal-close" onclick="closeModal('flightModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="flightForm" onsubmit="saveFlight(event)">
+          <input type="hidden" id="flightId">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Số hiệu chuyến bay <span class="required">*</span></label>
+              <input type="text" class="form-control" id="flightNumber" required placeholder="VD: VN123">
+            </div>
+            <div class="form-group">
+              <label>Hãng bay <span class="required">*</span></label>
+              <select class="form-control" id="flightAirline" required>
+                <option value="">Chọn hãng bay</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Sân bay đi <span class="required">*</span></label>
+              <select class="form-control" id="flightDeparture" required>
+                <option value="">Chọn sân bay đi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Sân bay đến <span class="required">*</span></label>
+              <select class="form-control" id="flightArrival" required>
+                <option value="">Chọn sân bay đến</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Giờ khởi hành <span class="required">*</span></label>
+              <input type="datetime-local" class="form-control" id="flightDepartureTime" required>
+            </div>
+            <div class="form-group">
+              <label>Giờ hạ cánh <span class="required">*</span></label>
+              <input type="datetime-local" class="form-control" id="flightArrivalTime" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tổng số ghế <span class="required">*</span></label>
+              <input type="number" class="form-control" id="flightTotalSeats" required min="1" placeholder="180">
+            </div>
+            <div class="form-group">
+              <label>Giá vé (VNĐ) <span class="required">*</span></label>
+              <input type="number" class="form-control" id="flightPrice" required min="0" placeholder="1500000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Trạng thái</label>
+            <select class="form-control" id="flightStatus">
+              <option value="scheduled">Đã lên lịch</option>
+              <option value="active">Hoạt động</option>
+              <option value="completed">Hoàn thành</option>
+              <option value="cancelled">Đã hủy</option>
+              <option value="delayed">Trễ</option>
+            </select>
+          </div>
+          <div class="modal-footer" style="padding: 16px 0 0; border-top: 1px solid var(--border);">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('flightModal')">Hủy</button>
+            <button type="submit" class="btn btn-primary" id="flightSubmitBtn">Lưu chuyến bay</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteFlightModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>⚠️ Xác nhận xóa</h3>
+        <button class="modal-close" onclick="closeModal('deleteFlightModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-muted); margin-bottom: 8px;">Bạn có chắc chắn muốn xóa chuyến bay này?</p>
+        <p style="font-weight: 600;" id="deleteFlightInfo"></p>
+        <p style="color: var(--accent); font-size: 13px; margin-top: 12px;">⚠️ Hành động này không thể hoàn tác.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('deleteFlightModal')">Hủy</button>
+        <button class="btn btn-danger" id="confirmDeleteBtn" onclick="confirmDeleteFlight()">Xóa chuyến bay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script src="/admin/js/flights.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đặt vé máy bay - Skyways Travel">
+  <title>Đặt Vé - Skyways Travel ✈️</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/index.html" class="navbar-logo">
+        <span class="logo-icon">✈️</span>
+        <span class="logo-text">Skyways Travel</span>
+      </a>
+      <button class="navbar-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="navbar-nav" id="nav-auth">
+        <a href="/index.html">🏠 Trang chủ</a>
+        <a href="/search.html">🔍 Tìm chuyến bay</a>
+        <a href="/my-bookings.html">📋 Đặt chỗ của tôi</a>
+        <a href="/login.html" class="nav-btn">Đăng nhập</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== BOOKING CONTENT ========== -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="container" style="max-width: 900px;">
+
+      <div class="page-header">
+        <h1>🎫 Đặt Vé Máy Bay</h1>
+        <p>Điền thông tin hành khách và hoàn tất đặt vé</p>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 380px; gap: 2rem; align-items: start;">
+
+        <!-- Left: Form -->
+        <div>
+          <!-- Flight Summary -->
+          <div class="glass-card-static mb-xl" id="flight-summary">
+            <div class="loading-section" style="padding: 2rem;">
+              <div class="spinner"></div>
+              <p>Đang tải thông tin chuyến bay...</p>
+            </div>
+          </div>
+
+          <!-- Passenger Form -->
+          <div class="glass-card-static">
+            <h3 style="margin-bottom: 1.5rem;">👤 Thông Tin Hành Khách</h3>
+            <form id="booking-form">
+              <div class="form-group">
+                <label class="form-label">Họ và tên <span style="color: var(--accent);">*</span></label>
+                <input type="text" class="form-input" id="passenger-name" placeholder="Nhập họ và tên đầy đủ" required>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email <span style="color: var(--accent);">*</span></label>
+                  <input type="email" class="form-input" id="passenger-email" placeholder="email@example.com" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Số điện thoại <span style="color: var(--accent);">*</span></label>
+                  <input type="tel" class="form-input" id="passenger-phone" placeholder="0912 345 678" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Số CCCD / Hộ chiếu <span style="color: var(--accent);">*</span></label>
+                  <input type="text" class="form-input" id="passenger-id" placeholder="Nhập số CCCD" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Hạng ghế <span style="color: var(--accent);">*</span></label>
+                  <select class="form-select" id="seat-class" required>
+                    <option value="economy">💺 Phổ thông (Economy)</option>
+                    <option value="business">💎 Thương gia (Business) ×1.75</option>
+                    <option value="first">👑 Hạng nhất (First) ×2.5</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg btn-block mt-lg">
+                💳 Tiến hành thanh toán →
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Right: Price Summary -->
+        <div style="position: sticky; top: 90px;">
+          <div class="price-summary glass-card-static">
+            <h4 style="margin-bottom: 1rem;">💰 Chi Tiết Giá Vé</h4>
+            <div class="price-row">
+              <span class="label">Giá vé cơ bản</span>
+              <span class="value" id="price-base">—</span>
+            </div>
+            <div class="price-row">
+              <span class="label">Hạng ghế</span>
+              <span class="value" id="price-class">×1 (Phổ thông)</span>
+            </div>
+            <div class="price-row">
+              <span class="label">Thuế & phí</span>
+              <span class="value" style="color: var(--secondary);">Đã bao gồm</span>
+            </div>
+            <div class="price-row total">
+              <span class="label">Tổng cộng</span>
+              <span class="value" id="price-total">—</span>
+            </div>
+          </div>
+
+          <div class="glass-card-static mt-lg" style="padding: 1rem 1.5rem;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; font-size: 0.875rem;">
+              <span>🔒</span>
+              <span style="color: var(--text-muted);">Thông tin thanh toán được mã hóa và bảo mật an toàn</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">✈️ <span class="gradient-text">Skyways Travel</span></div>
+        <p>Nền tảng đặt vé máy bay trực tuyến hàng đầu Việt Nam.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên kết</h4>
+        <div class="footer-links">
+          <a href="/index.html">Trang chủ</a>
+          <a href="/search.html">Tìm chuyến bay</a>
+          <a href="/my-bookings.html">Đặt chỗ của tôi</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Hỗ trợ</h4>
+        <div class="footer-links">
+          <a href="#">Hướng dẫn đặt vé</a>
+          <a href="#">Câu hỏi thường gặp</a>
+          <a href="#">Chính sách hoàn vé</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên hệ</h4>
+        <div class="footer-links">
+          <a href="#">📞 1900-6868</a>
+          <a href="#">📧 support@skybooking.vn</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Skyways Travel. Tất cả quyền được bảo lưu.</p>
+      <p>Made with ❤️ in Vietnam</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/booking.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hãng bay - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="flex-direction: row; align-items: center; gap: 10px;">
+      <img src="/images/logo.png" alt="Skyways Travel" style="height: 40px; border-radius: 4px;">
+      <div>
+        <h2>Skyways</h2>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu chính</div>
+      <a href="/admin/"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="/admin/flights.html"><span class="nav-icon">✈️</span>Chuyến bay</a>
+      <a href="/admin/bookings.html"><span class="nav-icon">🎫</span>Đặt vé</a>
+      <a href="/admin/airports.html"><span class="nav-icon">🏢</span>Sân bay</a>
+      <a href="/admin/airlines.html" class="active"><span class="nav-icon">🛩️</span>Hãng bay</a>
+      <a href="/admin/users.html"><span class="nav-icon">👥</span>Người dùng</a>
+      <a href="/admin/reports.html"><span class="nav-icon">📈</span>Báo cáo</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/"><span class="nav-icon">🏠</span>Về trang chủ</a>
+    </div>
+  </aside>
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-title">
+        <h1>Quản lý hãng bay</h1>
+        <span class="header-breadcrumb">Admin → Hãng bay</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="user-avatar" id="adminUserAvatar">A</div>
+        <div>
+          <div class="user-name" id="adminUserName">Admin</div>
+          <div class="user-role">Quản trị viên</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="content-header">
+      <h2>🛩️ Danh sách hãng bay</h2>
+      <button class="btn btn-primary" onclick="openAddAirline()">+ Thêm hãng bay</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchAirline" placeholder="Tìm theo tên hãng bay..." oninput="filterAirlinesList()">
+      </div>
+    </div>
+
+    <div class="table-container">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã hãng</th>
+              <th>Logo</th>
+              <th>Tên hãng bay</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="airlinesTableBody">
+            <tr class="empty-row"><td colspan="4">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="airlinesPagination"></div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Airline Modal -->
+  <div class="modal-overlay" id="airlineModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="airlineModalTitle">Thêm hãng bay</h3>
+        <button class="modal-close" onclick="closeModal('airlineModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="airlineForm" onsubmit="saveAirline(event)">
+          <input type="hidden" id="airlineId">
+          <div class="form-group">
+            <label>Mã hãng bay <span class="required">*</span></label>
+            <input type="text" class="form-control" id="airlineCode" required placeholder="VD: VN">
+          </div>
+          <div class="form-group">
+            <label>Tên hãng bay <span class="required">*</span></label>
+            <input type="text" class="form-control" id="airlineName" required placeholder="VD: Vietnam Airlines">
+          </div>
+          <div class="form-group">
+            <label>Logo URL</label>
+            <input type="text" class="form-control" id="airlineLogo" placeholder="https://example.com/logo.png">
+          </div>
+          <div class="modal-footer" style="padding: 16px 0 0; border-top: 1px solid var(--border);">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('airlineModal')">Hủy</button>
+            <button type="submit" class="btn btn-primary" id="airlineSubmitBtn">Lưu hãng bay</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation -->
+  <div class="modal-overlay" id="deleteAirlineModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>⚠️ Xác nhận xóa</h3>
+        <button class="modal-close" onclick="closeModal('deleteAirlineModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-muted);">Bạn có chắc chắn muốn xóa hãng bay này?</p>
+        <p style="font-weight: 600;" id="deleteAirlineInfo"></p>
+        <p style="color: var(--accent); font-size: 13px; margin-top: 12px;">⚠️ Hành động này không thể hoàn tác.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('deleteAirlineModal')">Hủy</button>
+        <button class="btn btn-danger" onclick="confirmDeleteAirline()">Xóa hãng bay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    // Airlines CRUD
+    let allAirlinesList = [];
+    let filteredAirlinesData = [];
+    let airlinePage = 1;
+    const airlinePageSize = 10;
+    let deleteAirlineId = null;
+
+    document.addEventListener('DOMContentLoaded', loadAirlinesList);
+
+    async function loadAirlinesList() {
+      try {
+        showLoading();
+        const data = await AdminAPI.get('/api/airlines');
+        allAirlinesList = Array.isArray(data) ? data : (data?.airlines || data?.data || []);
+        filterAirlinesList();
+      } catch (err) {
+        showNotification('Lỗi tải hãng bay: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function filterAirlinesList() {
+      const search = (document.getElementById('searchAirline')?.value || '').toLowerCase();
+      filteredAirlinesData = allAirlinesList.filter(a => {
+        const code = (a.code || '').toLowerCase();
+        const name = (a.name || '').toLowerCase();
+        return !search || code.includes(search) || name.includes(search);
+      });
+      airlinePage = 1;
+      renderAirlinesTable();
+    }
+
+    function renderAirlinesTable() {
+      const tbody = document.getElementById('airlinesTableBody');
+      const totalPages = Math.ceil(filteredAirlinesData.length / airlinePageSize);
+      const start = (airlinePage - 1) * airlinePageSize;
+      const pageData = filteredAirlinesData.slice(start, start + airlinePageSize);
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Không tìm thấy hãng bay nào</td></tr>';
+        renderPagination('airlinesPagination', airlinePage, 0, 'goToAirlinePage');
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(a => {
+        const logoSrc = a.logo_url || a.logo;
+        const logo = logoSrc ? `<img src="${logoSrc}" alt="${a.name}" style="height: 28px; border-radius: 4px; background: #fff; padding: 2px;">` : '<span style="color: var(--text-dim);">—</span>';
+        return `<tr>
+          <td><strong>${a.code || '—'}</strong></td>
+          <td>${logo}</td>
+          <td>${a.name || '—'}</td>
+          <td>
+            <div class="btn-group">
+              <button class="btn btn-secondary btn-icon btn-sm" title="Sửa" onclick="editAirline('${a._id || a.id}')">✏️</button>
+              <button class="btn btn-danger btn-icon btn-sm" title="Xóa" onclick="deleteAirline('${a._id || a.id}', '${(a.name || '').replace(/'/g, "\\'")}')">🗑️</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+
+      renderPagination('airlinesPagination', airlinePage, totalPages, 'goToAirlinePage');
+    }
+
+    function goToAirlinePage(page) {
+      airlinePage = page;
+      renderAirlinesTable();
+    }
+
+    function openAddAirline() {
+      document.getElementById('airlineModalTitle').textContent = 'Thêm hãng bay';
+      document.getElementById('airlineSubmitBtn').textContent = 'Thêm hãng bay';
+      document.getElementById('airlineForm').reset();
+      document.getElementById('airlineId').value = '';
+      openModal('airlineModal');
+    }
+
+    function editAirline(id) {
+      const airline = allAirlinesList.find(a => (a._id || a.id) === id);
+      if (!airline) return;
+      document.getElementById('airlineModalTitle').textContent = 'Sửa hãng bay';
+      document.getElementById('airlineSubmitBtn').textContent = 'Cập nhật';
+      document.getElementById('airlineId').value = id;
+      document.getElementById('airlineCode').value = airline.code || '';
+      document.getElementById('airlineName').value = airline.name || '';
+      document.getElementById('airlineLogo').value = airline.logo_url || airline.logo || '';
+      openModal('airlineModal');
+    }
+
+    async function saveAirline(e) {
+      e.preventDefault();
+      const id = document.getElementById('airlineId').value;
+      const payload = {
+        code: document.getElementById('airlineCode').value.trim().toUpperCase(),
+        name: document.getElementById('airlineName').value.trim(),
+        logo_url: document.getElementById('airlineLogo').value.trim()
+      };
+
+      try {
+        showLoading();
+        if (id) {
+          await AdminAPI.put(`/api/airlines/${id}`, payload);
+          showNotification('Cập nhật hãng bay thành công!', 'success');
+        } else {
+          await AdminAPI.post('/api/airlines', payload);
+          showNotification('Thêm hãng bay thành công!', 'success');
+        }
+        closeModal('airlineModal');
+        await loadAirlinesList();
+      } catch (err) {
+        showNotification('Lỗi: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function deleteAirline(id, name) {
+      deleteAirlineId = id;
+      document.getElementById('deleteAirlineInfo').textContent = name;
+      openModal('deleteAirlineModal');
+    }
+
+    async function confirmDeleteAirline() {
+      if (!deleteAirlineId) return;
+      try {
+        showLoading();
+        await AdminAPI.delete(`/api/airlines/${deleteAirlineId}`);
+        showNotification('Xóa hãng bay thành công!', 'success');
+        closeModal('deleteAirlineModal');
+        deleteAirlineId = null;
+        await loadAirlinesList();
+      } catch (err) {
+        showNotification('Lỗi xóa: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+  </script>
+</body>
+</html>

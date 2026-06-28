@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý sân bay - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="flex-direction: row; align-items: center; gap: 10px;">
+      <img src="/images/logo.png" alt="Skyways Travel" style="height: 40px; border-radius: 4px;">
+      <div>
+        <h2>Skyways</h2>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu chính</div>
+      <a href="/admin/"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="/admin/flights.html"><span class="nav-icon">✈️</span>Chuyến bay</a>
+      <a href="/admin/bookings.html"><span class="nav-icon">🎫</span>Đặt vé</a>
+      <a href="/admin/airports.html" class="active"><span class="nav-icon">🏢</span>Sân bay</a>
+      <a href="/admin/airlines.html"><span class="nav-icon">🛩️</span>Hãng bay</a>
+      <a href="/admin/users.html"><span class="nav-icon">👥</span>Người dùng</a>
+      <a href="/admin/reports.html"><span class="nav-icon">📈</span>Báo cáo</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/"><span class="nav-icon">🏠</span>Về trang chủ</a>
+    </div>
+  </aside>
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-title">
+        <h1>Quản lý sân bay</h1>
+        <span class="header-breadcrumb">Admin → Sân bay</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="user-avatar" id="adminUserAvatar">A</div>
+        <div>
+          <div class="user-name" id="adminUserName">Admin</div>
+          <div class="user-role">Quản trị viên</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="content-header">
+      <h2>🏢 Danh sách sân bay</h2>
+      <button class="btn btn-primary" onclick="openAddAirport()">+ Thêm sân bay</button>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchAirport" placeholder="Tìm theo tên hoặc mã sân bay..." oninput="filterAirports()">
+      </div>
+    </div>
+
+    <div class="table-container">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mã sân bay</th>
+              <th>Tên sân bay</th>
+              <th>Thành phố</th>
+              <th>Quốc gia</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="airportsTableBody">
+            <tr class="empty-row"><td colspan="5">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="airportsPagination"></div>
+    </div>
+  </main>
+
+  <!-- Add/Edit Airport Modal -->
+  <div class="modal-overlay" id="airportModal">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <h3 id="airportModalTitle">Thêm sân bay</h3>
+        <button class="modal-close" onclick="closeModal('airportModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="airportForm" onsubmit="saveAirport(event)">
+          <input type="hidden" id="airportId">
+          <div class="form-group">
+            <label>Mã sân bay (IATA) <span class="required">*</span></label>
+            <input type="text" class="form-control" id="airportCode" required placeholder="VD: SGN" maxlength="10">
+          </div>
+          <div class="form-group">
+            <label>Tên sân bay <span class="required">*</span></label>
+            <input type="text" class="form-control" id="airportName" required placeholder="VD: Tân Sơn Nhất">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Thành phố <span class="required">*</span></label>
+              <input type="text" class="form-control" id="airportCity" required placeholder="VD: Hồ Chí Minh">
+            </div>
+            <div class="form-group">
+              <label>Quốc gia <span class="required">*</span></label>
+              <input type="text" class="form-control" id="airportCountry" required placeholder="VD: Việt Nam">
+            </div>
+          </div>
+          <div class="modal-footer" style="padding: 16px 0 0; border-top: 1px solid var(--border);">
+            <button type="button" class="btn btn-secondary" onclick="closeModal('airportModal')">Hủy</button>
+            <button type="submit" class="btn btn-primary" id="airportSubmitBtn">Lưu sân bay</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation -->
+  <div class="modal-overlay" id="deleteAirportModal">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-header">
+        <h3>⚠️ Xác nhận xóa</h3>
+        <button class="modal-close" onclick="closeModal('deleteAirportModal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-muted);">Bạn có chắc chắn muốn xóa sân bay này?</p>
+        <p style="font-weight: 600;" id="deleteAirportInfo"></p>
+        <p style="color: var(--accent); font-size: 13px; margin-top: 12px;">⚠️ Hành động này không thể hoàn tác.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal('deleteAirportModal')">Hủy</button>
+        <button class="btn btn-danger" onclick="confirmDeleteAirport()">Xóa sân bay</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    // Airports CRUD
+    let allAirports = [];
+    let filteredAirportsList = [];
+    let airportPage = 1;
+    const airportPageSize = 10;
+    let deleteAirportId = null;
+
+    document.addEventListener('DOMContentLoaded', loadAirports);
+
+    async function loadAirports() {
+      try {
+        showLoading();
+        const data = await AdminAPI.get('/api/airports');
+        allAirports = Array.isArray(data) ? data : (data?.airports || data?.data || []);
+        filterAirports();
+      } catch (err) {
+        showNotification('Lỗi tải sân bay: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function filterAirports() {
+      const search = (document.getElementById('searchAirport')?.value || '').toLowerCase();
+      filteredAirportsList = allAirports.filter(a => {
+        const code = (a.code || a.iataCode || '').toLowerCase();
+        const name = (a.name || '').toLowerCase();
+        const city = (a.city || '').toLowerCase();
+        return !search || code.includes(search) || name.includes(search) || city.includes(search);
+      });
+      airportPage = 1;
+      renderAirportsTable();
+    }
+
+    function renderAirportsTable() {
+      const tbody = document.getElementById('airportsTableBody');
+      const totalPages = Math.ceil(filteredAirportsList.length / airportPageSize);
+      const start = (airportPage - 1) * airportPageSize;
+      const pageData = filteredAirportsList.slice(start, start + airportPageSize);
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Không tìm thấy sân bay nào</td></tr>';
+        renderPagination('airportsPagination', airportPage, 0, 'goToAirportPage');
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(a => `<tr>
+        <td><strong>${a.code || a.iataCode || '—'}</strong></td>
+        <td>${a.name || '—'}</td>
+        <td>${a.city || '—'}</td>
+        <td>${a.country || '—'}</td>
+        <td>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-icon btn-sm" title="Sửa" onclick="editAirport('${a._id || a.id}')">✏️</button>
+            <button class="btn btn-danger btn-icon btn-sm" title="Xóa" onclick="deleteAirport('${a._id || a.id}', '${a.code || a.iataCode || ''} - ${(a.name || '').replace(/'/g, "\\'")}')">🗑️</button>
+          </div>
+        </td>
+      </tr>`).join('');
+
+      renderPagination('airportsPagination', airportPage, totalPages, 'goToAirportPage');
+    }
+
+    function goToAirportPage(page) {
+      airportPage = page;
+      renderAirportsTable();
+    }
+
+    function openAddAirport() {
+      document.getElementById('airportModalTitle').textContent = 'Thêm sân bay';
+      document.getElementById('airportSubmitBtn').textContent = 'Thêm sân bay';
+      document.getElementById('airportForm').reset();
+      document.getElementById('airportId').value = '';
+      openModal('airportModal');
+    }
+
+    function editAirport(id) {
+      const airport = allAirports.find(a => (a._id || a.id) === id);
+      if (!airport) return;
+      document.getElementById('airportModalTitle').textContent = 'Sửa sân bay';
+      document.getElementById('airportSubmitBtn').textContent = 'Cập nhật';
+      document.getElementById('airportId').value = id;
+      document.getElementById('airportCode').value = airport.code || airport.iataCode || '';
+      document.getElementById('airportName').value = airport.name || '';
+      document.getElementById('airportCity').value = airport.city || '';
+      document.getElementById('airportCountry').value = airport.country || '';
+      openModal('airportModal');
+    }
+
+    async function saveAirport(e) {
+      e.preventDefault();
+      const id = document.getElementById('airportId').value;
+      const payload = {
+        code: document.getElementById('airportCode').value.trim().toUpperCase(),
+        name: document.getElementById('airportName').value.trim(),
+        city: document.getElementById('airportCity').value.trim(),
+        country: document.getElementById('airportCountry').value.trim()
+      };
+
+      try {
+        showLoading();
+        if (id) {
+          await AdminAPI.put(`/api/airports/${id}`, payload);
+          showNotification('Cập nhật sân bay thành công!', 'success');
+        } else {
+          await AdminAPI.post('/api/airports', payload);
+          showNotification('Thêm sân bay thành công!', 'success');
+        }
+        closeModal('airportModal');
+        await loadAirports();
+      } catch (err) {
+        showNotification('Lỗi: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function deleteAirport(id, info) {
+      deleteAirportId = id;
+      document.getElementById('deleteAirportInfo').textContent = info;
+      openModal('deleteAirportModal');
+    }
+
+    async function confirmDeleteAirport() {
+      if (!deleteAirportId) return;
+      try {
+        showLoading();
+        await AdminAPI.delete(`/api/airports/${deleteAirportId}`);
+        showNotification('Xóa sân bay thành công!', 'success');
+        closeModal('deleteAirportModal');
+        deleteAirportId = null;
+        await loadAirports();
+      } catch (err) {
+        showNotification('Lỗi xóa: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+  </script>
+</body>
+</html>

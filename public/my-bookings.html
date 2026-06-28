@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Quản lý đặt chỗ - Skyways Travel">
+  <title>Đặt Chỗ Của Tôi - Skyways Travel ✈️</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/index.html" class="navbar-logo">
+        <span class="logo-icon">✈️</span>
+        <span class="logo-text">Skyways Travel</span>
+      </a>
+      <button class="navbar-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="navbar-nav" id="nav-auth">
+        <a href="/index.html">🏠 Trang chủ</a>
+        <a href="/search.html">🔍 Tìm chuyến bay</a>
+        <a href="/my-bookings.html" class="active">📋 Đặt chỗ của tôi</a>
+        <a href="/login.html" class="nav-btn">Đăng nhập</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== MY BOOKINGS CONTENT ========== -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="container" style="max-width: 900px;">
+
+      <div class="page-header">
+        <h1>📋 Đặt Chỗ Của Tôi</h1>
+        <p>Quản lý và theo dõi tất cả đặt chỗ của bạn</p>
+      </div>
+
+      <!-- Booking Lookup (for guests) -->
+      <div class="glass-card-static mb-xl" id="booking-lookup">
+        <h3 style="margin-bottom: 1rem;">🔍 Tra Cứu Đặt Chỗ</h3>
+        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">Nhập mã đặt vé để tra cứu thông tin chuyến bay</p>
+        <form id="lookup-form" onsubmit="lookupBooking(event)" style="display: flex; gap: 1rem;">
+          <input type="text" class="form-input" id="lookup-code" placeholder="Nhập mã đặt vé (VD: SKY-12345)" style="flex: 1; text-transform: uppercase;">
+          <button type="submit" class="btn btn-primary">🔍 Tra cứu</button>
+        </form>
+      </div>
+
+      <!-- Lookup Result -->
+      <div class="hidden" id="lookup-result">
+        <div class="glass-card-static mb-xl" id="lookup-result-content"></div>
+      </div>
+
+      <!-- User Bookings List -->
+      <div id="bookings-section">
+        <h3 style="margin-bottom: 1.5rem;" id="bookings-title" class="hidden">📋 Danh Sách Đặt Chỗ</h3>
+        
+        <!-- Loading -->
+        <div class="loading-section" id="bookings-loading" class="hidden">
+          <div class="spinner"></div>
+          <p>Đang tải danh sách đặt chỗ...</p>
+        </div>
+
+        <!-- Bookings Grid -->
+        <div id="bookings-list" style="display: flex; flex-direction: column; gap: 1rem;"></div>
+
+        <!-- Empty State -->
+        <div class="empty-state hidden" id="bookings-empty">
+          <div class="empty-icon">📭</div>
+          <h3>Chưa có đặt chỗ nào</h3>
+          <p>Bạn chưa có đặt chỗ nào. Hãy tìm chuyến bay và đặt vé ngay!</p>
+          <a href="/search.html" class="btn btn-primary">✈️ Tìm chuyến bay</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== BOOKING DETAIL MODAL ========== -->
+  <div class="modal-backdrop" id="booking-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">📋 Chi Tiết Đặt Chỗ</h3>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modal-body">
+        <!-- Dynamic content -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" onclick="closeModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">✈️ <span class="gradient-text">Skyways Travel</span></div>
+        <p>Nền tảng đặt vé máy bay trực tuyến hàng đầu Việt Nam.</p>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên kết</h4>
+        <div class="footer-links">
+          <a href="/index.html">Trang chủ</a>
+          <a href="/search.html">Tìm chuyến bay</a>
+          <a href="/my-bookings.html">Đặt chỗ của tôi</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Hỗ trợ</h4>
+        <div class="footer-links">
+          <a href="#">Hướng dẫn đặt vé</a>
+          <a href="#">Câu hỏi thường gặp</a>
+          <a href="#">Chính sách hoàn vé</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên hệ</h4>
+        <div class="footer-links">
+          <a href="#">📞 1900-6868</a>
+          <a href="#">📧 support@skybooking.vn</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Skyways Travel. Tất cả quyền được bảo lưu.</p>
+      <p>Made with ❤️ in Vietnam</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // ============================================
+    // My Bookings Page Logic
+    // ============================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const user = checkAuth();
+      if (user) {
+        loadUserBookings();
+      }
+    });
+
+    // ============================================
+    // Load User Bookings
+    // ============================================
+
+    async function loadUserBookings() {
+      const loadingEl = document.getElementById('bookings-loading');
+      const listEl = document.getElementById('bookings-list');
+      const emptyEl = document.getElementById('bookings-empty');
+      const titleEl = document.getElementById('bookings-title');
+
+      loadingEl.classList.remove('hidden');
+      titleEl.classList.remove('hidden');
+
+      try {
+        const data = await apiGet('/api/bookings');
+        const bookings = data.bookings || data || [];
+
+        loadingEl.classList.add('hidden');
+
+        if (bookings.length === 0) {
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        renderBookings(bookings, listEl);
+      } catch (error) {
+        loadingEl.classList.add('hidden');
+        if (error.message !== 'Phiên đăng nhập đã hết hạn') {
+          showNotification(error.message || 'Không thể tải danh sách đặt chỗ', 'error');
+        }
+      }
+    }
+
+    // ============================================
+    // Render Bookings
+    // ============================================
+
+    function renderBookings(bookings, container) {
+      container.innerHTML = '';
+
+      bookings.forEach(booking => {
+        const flight = booking.flight || booking;
+        const code = booking.booking_code || booking.code || 'N/A';
+        const status = booking.status || 'pending';
+        const passengerName = booking.passenger_name || booking.name || '';
+        const totalPrice = booking.total_price || booking.total || booking.price || 0;
+        const depCode = flight.departure_airport_code || flight.departure_code || '';
+        const arrCode = flight.arrival_airport_code || flight.arrival_code || '';
+        const depTime = formatTime(flight.departure_time);
+        const depDate = formatDateShort(flight.departure_time);
+        const airline = flight.airline || flight.airline_name || 'Skyways Travel Air';
+        const seatClass = booking.seat_class || 'economy';
+
+        const statusConfig = getStatusConfig(status);
+        const canCancel = ['pending', 'confirmed'].includes(status.toLowerCase());
+
+        const card = document.createElement('div');
+        card.className = 'booking-card';
+        card.innerHTML = `
+          <div class="booking-card-header">
+            <div class="booking-code">${code}</div>
+            <span class="badge ${statusConfig.class}">${statusConfig.icon} ${statusConfig.label}</span>
+          </div>
+          <div class="booking-card-body">
+            <div class="booking-detail">
+              <span class="detail-label">Chuyến bay</span>
+              <span class="detail-value">✈️ ${depCode} → ${arrCode}</span>
+            </div>
+            <div class="booking-detail">
+              <span class="detail-label">Ngày bay</span>
+              <span class="detail-value">📅 ${depDate} • ${depTime}</span>
+            </div>
+            <div class="booking-detail">
+              <span class="detail-label">Hành khách</span>
+              <span class="detail-value">👤 ${passengerName}</span>
+            </div>
+            <div class="booking-detail">
+              <span class="detail-label">Tổng tiền</span>
+              <span class="detail-value" style="color: var(--secondary);">💰 ${formatPrice(totalPrice)}</span>
+            </div>
+          </div>
+          <div class="booking-card-actions">
+            <button class="btn btn-ghost btn-sm" onclick="viewBookingDetail('${booking.id}')">📋 Chi tiết</button>
+            ${canCancel ? `<button class="btn btn-danger btn-sm" onclick="cancelBooking('${booking.id}', '${code}')">❌ Hủy vé</button>` : ''}
+            ${status === 'pending' ? `<a href="/payment.html?bookingId=${booking.id}" class="btn btn-primary btn-sm">💳 Thanh toán</a>` : ''}
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function getStatusConfig(status) {
+      const configs = {
+        'pending': { label: 'Chờ thanh toán', class: 'badge-warning', icon: '⏳' },
+        'confirmed': { label: 'Đã xác nhận', class: 'badge-success', icon: '✅' },
+        'paid': { label: 'Đã thanh toán', class: 'badge-success', icon: '✅' },
+        'cancelled': { label: 'Đã hủy', class: 'badge-danger', icon: '❌' },
+        'completed': { label: 'Hoàn thành', class: 'badge-info', icon: '🎉' }
+      };
+      return configs[status.toLowerCase()] || { label: status, class: 'badge-neutral', icon: '📌' };
+    }
+
+    // ============================================
+    // Lookup Booking
+    // ============================================
+
+    async function lookupBooking(e) {
+      e.preventDefault();
+      const code = document.getElementById('lookup-code').value.trim();
+      if (!code) {
+        showNotification('Vui lòng nhập mã đặt vé', 'warning');
+        return;
+      }
+
+      const resultEl = document.getElementById('lookup-result');
+      const contentEl = document.getElementById('lookup-result-content');
+
+      try {
+        const data = await apiGet(`/api/bookings/lookup/${code}`);
+        const booking = data.booking || data;
+        resultEl.classList.remove('hidden');
+        renderLookupResult(booking, contentEl);
+      } catch (error) {
+        resultEl.classList.remove('hidden');
+        contentEl.innerHTML = `
+          <div class="alert alert-error">
+            ❌ ${error.message || 'Không tìm thấy đặt chỗ với mã này'}
+          </div>
+        `;
+      }
+    }
+
+    function renderLookupResult(booking, container) {
+      const flight = booking.flight || booking;
+      const code = booking.booking_code || booking.code || 'N/A';
+      const status = booking.status || 'pending';
+      const statusConfig = getStatusConfig(status);
+
+      container.innerHTML = `
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+          <div class="booking-code">${code}</div>
+          <span class="badge ${statusConfig.class}">${statusConfig.icon} ${statusConfig.label}</span>
+        </div>
+        <div class="booking-card-body">
+          <div class="booking-detail">
+            <span class="detail-label">Hành khách</span>
+            <span class="detail-value">👤 ${booking.passenger_name || ''}</span>
+          </div>
+          <div class="booking-detail">
+            <span class="detail-label">Chuyến bay</span>
+            <span class="detail-value">✈️ ${flight.departure_airport_code || ''} → ${flight.arrival_airport_code || ''}</span>
+          </div>
+          <div class="booking-detail">
+            <span class="detail-label">Ngày bay</span>
+            <span class="detail-value">📅 ${formatDateShort(flight.departure_time)}</span>
+          </div>
+          <div class="booking-detail">
+            <span class="detail-label">Tổng tiền</span>
+            <span class="detail-value" style="color: var(--secondary);">💰 ${formatPrice(booking.total_price || booking.price || 0)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================
+    // View Booking Detail (Modal)
+    // ============================================
+
+    async function viewBookingDetail(bookingId) {
+      const modal = document.getElementById('booking-modal');
+      const body = document.getElementById('modal-body');
+
+      body.innerHTML = `
+        <div class="loading-section" style="padding: 1rem;">
+          <div class="spinner"></div>
+          <p>Đang tải chi tiết...</p>
+        </div>
+      `;
+      modal.classList.add('active');
+
+      try {
+        const data = await apiGet(`/api/bookings/${bookingId}`);
+        const booking = data.booking || data;
+        const flight = booking.flight || booking;
+        const statusConfig = getStatusConfig(booking.status || 'pending');
+
+        const classLabels = { economy: 'Phổ thông', business: 'Thương gia', first: 'Hạng nhất' };
+
+        body.innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.5rem;">
+            <div class="booking-code">${booking.booking_code || booking.code || 'N/A'}</div>
+            <span class="badge ${statusConfig.class}">${statusConfig.icon} ${statusConfig.label}</span>
+          </div>
+
+          <div class="glass-card-static" style="margin-bottom: 1rem; padding: 1rem;">
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--text-muted);">THÔNG TIN CHUYẾN BAY</h4>
+            <div style="display: flex; justify-content: space-around; text-align: center; margin-bottom: 0.75rem;">
+              <div>
+                <div style="font-size: 1.25rem; font-weight: 700;">${formatTime(flight.departure_time)}</div>
+                <div style="font-size: 1.5rem; font-weight: 800;">${flight.departure_airport_code || flight.departure_code || ''}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${flight.departure_airport_name || ''}</div>
+              </div>
+              <div style="color: var(--text-muted); align-self: center;">✈️ →</div>
+              <div>
+                <div style="font-size: 1.25rem; font-weight: 700;">${formatTime(flight.arrival_time)}</div>
+                <div style="font-size: 1.5rem; font-weight: 800;">${flight.arrival_airport_code || flight.arrival_code || ''}</div>
+                <div style="font-size: 0.75rem; color: var(--text-muted);">${flight.arrival_airport_name || ''}</div>
+              </div>
+            </div>
+            <div style="text-align: center; font-size: 0.875rem; color: var(--text-muted);">
+              📅 ${formatDate(flight.departure_time)} • ${flight.airline || flight.airline_name || ''}
+            </div>
+          </div>
+
+          <div class="glass-card-static" style="padding: 1rem;">
+            <h4 style="margin-bottom: 0.75rem; font-size: 0.875rem; color: var(--text-muted);">THÔNG TIN HÀNH KHÁCH</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="booking-detail">
+                <span class="detail-label">Họ tên</span>
+                <span class="detail-value">${booking.passenger_name || ''}</span>
+              </div>
+              <div class="booking-detail">
+                <span class="detail-label">Email</span>
+                <span class="detail-value">${booking.passenger_email || ''}</span>
+              </div>
+              <div class="booking-detail">
+                <span class="detail-label">Điện thoại</span>
+                <span class="detail-value">${booking.passenger_phone || ''}</span>
+              </div>
+              <div class="booking-detail">
+                <span class="detail-label">Hạng ghế</span>
+                <span class="detail-value">${classLabels[booking.seat_class] || booking.seat_class || ''}</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top: 1rem; padding: 1rem; background: var(--surface); border-radius: var(--radius-md); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 600;">Tổng thanh toán</span>
+            <span style="font-size: 1.25rem; font-weight: 800; color: var(--secondary);">${formatPrice(booking.total_price || booking.price || 0)}</span>
+          </div>
+        `;
+      } catch (error) {
+        body.innerHTML = `<div class="alert alert-error">❌ ${error.message || 'Không thể tải chi tiết đặt chỗ'}</div>`;
+      }
+    }
+
+    // ============================================
+    // Cancel Booking
+    // ============================================
+
+    async function cancelBooking(bookingId, code) {
+      if (!confirm(`Bạn có chắc chắn muốn hủy đặt chỗ ${code}?\n\nHành động này không thể hoàn tác.`)) {
+        return;
+      }
+
+      try {
+        await apiDelete(`/api/bookings/${bookingId}`);
+        showNotification(`Đã hủy đặt chỗ ${code} thành công`, 'success');
+        // Reload bookings
+        setTimeout(() => loadUserBookings(), 500);
+      } catch (error) {
+        showNotification(error.message || 'Không thể hủy đặt chỗ', 'error');
+      }
+    }
+
+    // ============================================
+    // Modal Controls
+    // ============================================
+
+    function closeModal() {
+      document.getElementById('booking-modal').classList.remove('active');
+    }
+
+    // Close modal on backdrop click
+    document.getElementById('booking-modal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeModal();
+    });
+
+    // Close modal on Escape
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>

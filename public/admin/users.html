@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý người dùng - Admin Panel</title>
+  <link rel="stylesheet" href="/admin/css/admin.css">
+</head>
+<body>
+
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand" style="flex-direction: row; align-items: center; gap: 10px;">
+      <img src="/images/logo.png" alt="Skyways Travel" style="height: 40px; border-radius: 4px;">
+      <div>
+        <h2>Skyways</h2>
+        <small>Admin Panel</small>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu chính</div>
+      <a href="/admin/"><span class="nav-icon">📊</span>Dashboard</a>
+      <a href="/admin/flights.html"><span class="nav-icon">✈️</span>Chuyến bay</a>
+      <a href="/admin/bookings.html"><span class="nav-icon">🎫</span>Đặt vé</a>
+      <a href="/admin/airports.html"><span class="nav-icon">🏢</span>Sân bay</a>
+      <a href="/admin/airlines.html"><span class="nav-icon">🛩️</span>Hãng bay</a>
+      <a href="/admin/users.html" class="active"><span class="nav-icon">👥</span>Người dùng</a>
+      <a href="/admin/reports.html"><span class="nav-icon">📈</span>Báo cáo</a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="/"><span class="nav-icon">🏠</span>Về trang chủ</a>
+    </div>
+  </aside>
+
+  <header class="admin-header">
+    <div class="header-left">
+      <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+      <div class="header-title">
+        <h1>Quản lý người dùng</h1>
+        <span class="header-breadcrumb">Admin → Người dùng</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="header-user">
+        <div class="user-avatar" id="adminUserAvatar">A</div>
+        <div>
+          <div class="user-name" id="adminUserName">Admin</div>
+          <div class="user-role">Quản trị viên</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="adminLogout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="admin-main">
+    <div class="content-header">
+      <h2>👥 Danh sách người dùng</h2>
+    </div>
+
+    <div class="filter-bar">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="searchUser" placeholder="Tìm theo tên hoặc email..." oninput="filterUsers()">
+      </div>
+      <select id="filterRole" onchange="filterUsers()">
+        <option value="">Tất cả vai trò</option>
+        <option value="user">Người dùng</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+
+    <div class="table-container">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Họ tên</th>
+              <th>Email</th>
+              <th>SĐT</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th>Ngày tạo</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <tr class="empty-row"><td colspan="8">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="usersPagination"></div>
+    </div>
+  </main>
+
+  <script src="/admin/js/admin.js"></script>
+  <script>
+    let allUsers = [];
+    let filteredUsers = [];
+    let userPage = 1;
+    const userPageSize = 10;
+
+    document.addEventListener('DOMContentLoaded', loadUsers);
+
+    async function loadUsers() {
+      try {
+        showLoading();
+        const data = await AdminAPI.get('/api/users');
+        allUsers = Array.isArray(data) ? data : (data?.data || data?.users || []);
+        filterUsers();
+      } catch (err) {
+        showNotification('Lỗi tải người dùng: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function filterUsers() {
+      const search = (document.getElementById('searchUser')?.value || '').toLowerCase();
+      const role = document.getElementById('filterRole')?.value || '';
+
+      filteredUsers = allUsers.filter(u => {
+        const name = (u.fullName || u.username || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const matchSearch = !search || name.includes(search) || email.includes(search);
+        const matchRole = !role || (u.role || 'user') === role;
+        return matchSearch && matchRole;
+      });
+
+      userPage = 1;
+      renderUsersTable();
+    }
+
+    function renderUsersTable() {
+      const tbody = document.getElementById('usersTableBody');
+      const totalPages = Math.ceil(filteredUsers.length / userPageSize);
+      const start = (userPage - 1) * userPageSize;
+      const pageData = filteredUsers.slice(start, start + userPageSize);
+
+      if (pageData.length === 0) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="8">Không tìm thấy người dùng nào</td></tr>';
+        renderPagination('usersPagination', userPage, 0, 'goToUserPage');
+        return;
+      }
+
+      tbody.innerHTML = pageData.map(u => {
+        const isActive = u.isActive !== false && u.status !== 'inactive';
+        const roleBadge = u.role === 'admin'
+          ? '<span class="badge badge-primary">Admin</span>'
+          : '<span class="badge badge-info">Người dùng</span>';
+        const statusBadgeHtml = isActive
+          ? '<span class="badge badge-success">Hoạt động</span>'
+          : '<span class="badge badge-danger">Vô hiệu</span>';
+
+        return `<tr>
+          <td><strong>${u.username || '—'}</strong></td>
+          <td>${u.fullName || '—'}</td>
+          <td>${u.email || '—'}</td>
+          <td>${u.phone || u.phoneNumber || '—'}</td>
+          <td>${roleBadge}</td>
+          <td>${statusBadgeHtml}</td>
+          <td>${formatDate(u.createdAt)}</td>
+          <td>
+            <button class="btn ${isActive ? 'btn-warning' : 'btn-success'} btn-sm" onclick="toggleUserStatus('${u._id || u.id}', ${isActive})">
+              ${isActive ? '🔒 Vô hiệu' : '🔓 Kích hoạt'}
+            </button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      renderPagination('usersPagination', userPage, totalPages, 'goToUserPage');
+    }
+
+    function goToUserPage(page) {
+      userPage = page;
+      renderUsersTable();
+    }
+
+    async function toggleUserStatus(id, currentlyActive) {
+      const newStatus = currentlyActive ? 'inactive' : 'active';
+      const action = currentlyActive ? 'vô hiệu hóa' : 'kích hoạt';
+
+      if (!confirm(`Bạn có chắc muốn ${action} người dùng này?`)) return;
+
+      try {
+        showLoading();
+        await AdminAPI.put(`/api/users/${id}/status`, {
+          status: newStatus,
+          isActive: !currentlyActive
+        });
+        showNotification(`Đã ${action} người dùng thành công!`, 'success');
+        await loadUsers();
+      } catch (err) {
+        showNotification('Lỗi: ' + err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+  </script>
+</body>
+</html>

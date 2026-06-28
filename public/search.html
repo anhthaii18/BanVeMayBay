@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Tìm kiếm chuyến bay - Skyways Travel">
+  <title>Tìm Chuyến Bay - Skyways Travel ✈️</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/index.html" class="navbar-logo">
+        <span class="logo-icon">✈️</span>
+        <span class="logo-text">Skyways Travel</span>
+      </a>
+      <button class="navbar-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="navbar-nav" id="nav-auth">
+        <a href="/index.html">🏠 Trang chủ</a>
+        <a href="/search.html" class="active">🔍 Tìm chuyến bay</a>
+        <a href="/my-bookings.html">📋 Đặt chỗ của tôi</a>
+        <a href="/login.html" class="nav-btn">Đăng nhập</a>
+        <a href="/register.html" style="color: var(--secondary);">Đăng ký</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== SEARCH FILTERS ========== -->
+  <section style="background: rgba(15, 15, 42, 0.5); border-bottom: 1px solid var(--border); padding: 1.5rem;">
+    <div class="container">
+      <form id="search-form">
+        <div class="search-form-grid" style="max-width: 100%;">
+          <div class="form-group">
+            <label class="form-label">🛫 Điểm đi</label>
+            <select class="form-select airport-select" id="search-departure" data-param="departure_airport_id" required>
+              <option value="">Chọn sân bay</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">🛬 Điểm đến</label>
+            <select class="form-select airport-select" id="search-arrival" data-param="arrival_airport_id" required>
+              <option value="">Chọn sân bay</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">📅 Ngày bay</label>
+            <input type="date" class="form-input" id="search-date">
+          </div>
+          <div class="form-group" style="grid-column: span 1;">
+            <label class="form-label">&nbsp;</label>
+            <button type="submit" class="btn btn-primary w-full">🔍 Tìm kiếm</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========== RESULTS ========== -->
+  <section class="section" style="padding-top: 2rem;">
+    <div class="container">
+
+      <!-- Sort Bar -->
+      <div class="sort-bar hidden" id="sort-bar">
+        <div class="results-count" id="results-count">Tìm thấy <span>0</span> chuyến bay</div>
+        <div class="sort-options">
+          <button class="sort-btn active" data-sort="price-asc">💰 Giá thấp → cao</button>
+          <button class="sort-btn" data-sort="price-desc">💰 Giá cao → thấp</button>
+          <button class="sort-btn" data-sort="time-asc">🕐 Sớm nhất</button>
+          <button class="sort-btn" data-sort="time-desc">🕐 Muộn nhất</button>
+        </div>
+      </div>
+
+      <!-- Flight Results -->
+      <div id="flight-results">
+        <!-- Initial state - prompt to search -->
+        <div class="empty-state" id="initial-state">
+          <div class="empty-icon">🔍</div>
+          <h3>Tìm kiếm chuyến bay</h3>
+          <p>Chọn sân bay đi, sân bay đến và ngày bay để tìm chuyến bay phù hợp với bạn.</p>
+        </div>
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state hidden" id="empty-state">
+        <div class="empty-icon">😞</div>
+        <h3>Không tìm thấy chuyến bay</h3>
+        <p>Rất tiếc, không có chuyến bay nào phù hợp với tiêu chí tìm kiếm của bạn. Vui lòng thử lại với ngày khác hoặc tuyến bay khác.</p>
+        <a href="/search.html" class="btn btn-primary">🔄 Tìm kiếm lại</a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          ✈️ <span class="gradient-text">Skyways Travel</span>
+        </div>
+        <p>Nền tảng đặt vé máy bay trực tuyến hàng đầu Việt Nam. Chúng tôi kết nối bạn với hàng trăm chuyến bay mỗi ngày.</p>
+        <div class="footer-social">
+          <a href="#" title="Facebook">📘</a>
+          <a href="#" title="Instagram">📸</a>
+          <a href="#" title="Twitter">🐦</a>
+          <a href="#" title="YouTube">📺</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên kết</h4>
+        <div class="footer-links">
+          <a href="/index.html">Trang chủ</a>
+          <a href="/search.html">Tìm chuyến bay</a>
+          <a href="/my-bookings.html">Đặt chỗ của tôi</a>
+          <a href="/login.html">Đăng nhập</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Hỗ trợ</h4>
+        <div class="footer-links">
+          <a href="#">Hướng dẫn đặt vé</a>
+          <a href="#">Câu hỏi thường gặp</a>
+          <a href="#">Chính sách hoàn vé</a>
+          <a href="#">Điều khoản sử dụng</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên hệ</h4>
+        <div class="footer-links">
+          <a href="#">📞 1900-6868</a>
+          <a href="#">📧 support@skybooking.vn</a>
+          <a href="#">📍 123 Nguyễn Huệ, Q.1, TP.HCM</a>
+          <a href="#">🕐 24/7 hỗ trợ</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Skyways Travel. Tất cả quyền được bảo lưu.</p>
+      <p>Made with ❤️ in Vietnam</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script src="/js/search.js"></script>
+
+</body>
+</html>

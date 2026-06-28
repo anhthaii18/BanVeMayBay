@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Skyways Travel - Đặt vé máy bay trực tuyến nhanh chóng, giá tốt nhất Việt Nam">
+  <meta name="keywords" content="đặt vé máy bay, vé máy bay giá rẻ, Skyways Travel, bay Việt Nam">
+  <title>Skyways Travel ✈️ - Đặt Vé Máy Bay Trực Tuyến</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- ========== NAVBAR ========== -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a href="/index.html" class="navbar-logo">
+        <span class="logo-icon">✈️</span>
+        <span class="logo-text">Skyways Travel</span>
+      </a>
+      <button class="navbar-toggle" aria-label="Menu">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <div class="navbar-nav" id="nav-auth">
+        <a href="/index.html" class="active">🏠 Trang chủ</a>
+        <a href="/search.html">🔍 Tìm chuyến bay</a>
+        <a href="/my-bookings.html">📋 Đặt chỗ của tôi</a>
+        <a href="/login.html" class="nav-btn">Đăng nhập</a>
+        <a href="/register.html" style="color: var(--secondary);">Đăng ký</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ========== HERO SECTION ========== -->
+  <section class="hero">
+    <div class="hero-particles">
+      <div class="hero-particle">✈️</div>
+      <div class="hero-particle">🌏</div>
+      <div class="hero-particle">☁️</div>
+      <div class="hero-particle">🛫</div>
+      <div class="hero-particle">⭐</div>
+      <div class="hero-particle">🌤️</div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        ✨ Nền tảng đặt vé máy bay hàng đầu Việt Nam
+      </div>
+      <h1 class="hero-title">
+        Khám Phá<br>
+        <span class="gradient-text">Bầu Trời Việt Nam</span>
+      </h1>
+      <p class="hero-subtitle">
+        Đặt vé máy bay nhanh chóng, an toàn với hàng trăm chuyến bay mỗi ngày. 
+        Giá tốt nhất, dịch vụ tốt nhất.
+      </p>
+
+      <!-- Search Form -->
+      <div class="hero-search">
+        <form id="hero-search-form" onsubmit="handleHeroSearch(event)">
+          <div class="search-form-grid">
+            <div class="form-group">
+              <label class="form-label">🛫 Điểm đi</label>
+              <select class="form-select airport-select" id="hero-departure" data-param="departure_airport_id" required>
+                <option value="">Chọn sân bay</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">🛬 Điểm đến</label>
+              <select class="form-select airport-select" id="hero-arrival" data-param="arrival_airport_id" required>
+                <option value="">Chọn sân bay</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">📅 Ngày bay</label>
+              <input type="date" class="form-input" id="hero-date" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">👥 Hành khách</label>
+              <input type="number" class="form-input" id="hero-passengers" min="1" max="9" value="1">
+            </div>
+            <div class="form-group">
+              <label class="form-label">💺 Hạng</label>
+              <select class="form-select" id="hero-class">
+                <option value="economy">Phổ thông</option>
+                <option value="business">Thương gia</option>
+                <option value="first">Hạng nhất</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">&nbsp;</label>
+              <button type="submit" class="btn btn-primary btn-lg w-full">
+                🔍 Tìm kiếm
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== POPULAR ROUTES ========== -->
+  <section class="section" id="popular-routes">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="section-badge">🔥 Phổ biến</div>
+        <h2>Tuyến Bay <span class="gradient-text">Được Yêu Thích</span></h2>
+        <p>Khám phá những tuyến bay phổ biến nhất với giá vé hấp dẫn</p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="route-card animate-on-scroll" onclick="searchRoute('HAN', 'SGN')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(0,212,170,0.1));">
+            🏙️
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">Hà Nội → TP. Hồ Chí Minh</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">HAN → SGN • 2h 10m</div>
+            <div class="route-card-price">1.200.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+
+        <div class="route-card animate-on-scroll" onclick="searchRoute('SGN', 'DAD')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(0,212,170,0.2), rgba(108,99,255,0.1));">
+            🏖️
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">TP. HCM → Đà Nẵng</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">SGN → DAD • 1h 20m</div>
+            <div class="route-card-price">850.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+
+        <div class="route-card animate-on-scroll" onclick="searchRoute('HAN', 'DAD')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(255,107,107,0.2), rgba(108,99,255,0.1));">
+            🌊
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">Hà Nội → Đà Nẵng</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">HAN → DAD • 1h 25m</div>
+            <div class="route-card-price">950.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+
+        <div class="route-card animate-on-scroll" onclick="searchRoute('SGN', 'PQC')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(255,193,7,0.2), rgba(0,212,170,0.1));">
+            🏝️
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">TP. HCM → Phú Quốc</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">SGN → PQC • 1h 00m</div>
+            <div class="route-card-price">750.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+
+        <div class="route-card animate-on-scroll" onclick="searchRoute('HAN', 'CXR')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(255,107,107,0.15));">
+            🌅
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">Hà Nội → Nha Trang</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">HAN → CXR • 1h 50m</div>
+            <div class="route-card-price">1.050.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+
+        <div class="route-card animate-on-scroll" onclick="searchRoute('SGN', 'HUI')">
+          <div class="route-card-image" style="background: linear-gradient(135deg, rgba(0,212,170,0.15), rgba(255,193,7,0.1));">
+            🏯
+          </div>
+          <div class="route-card-body">
+            <div class="route-card-title">TP. HCM → Huế</div>
+            <div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">SGN → HUI • 1h 25m</div>
+            <div class="route-card-price">900.000 VND <span>/ người</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== WHY CHOOSE US ========== -->
+  <section class="section" style="background: var(--surface);">
+    <div class="container">
+      <div class="section-header animate-on-scroll">
+        <div class="section-badge">💎 Ưu điểm</div>
+        <h2>Tại Sao Chọn <span class="gradient-text">Skyways Travel</span>?</h2>
+        <p>Chúng tôi cam kết mang đến trải nghiệm đặt vé máy bay tốt nhất cho bạn</p>
+      </div>
+
+      <div class="grid grid-3">
+        <div class="glass-card-gradient feature-card animate-on-scroll">
+          <div class="feature-icon">💰</div>
+          <h3>Giá Tốt Nhất</h3>
+          <p>So sánh giá từ nhiều hãng hàng không, đảm bảo bạn luôn nhận được giá vé tốt nhất trên thị trường.</p>
+        </div>
+
+        <div class="glass-card-gradient feature-card animate-on-scroll">
+          <div class="feature-icon">⚡</div>
+          <h3>Đặt Vé Nhanh</h3>
+          <p>Chỉ với 3 bước đơn giản, bạn đã có thể hoàn tất đặt vé và nhận vé điện tử ngay lập tức.</p>
+        </div>
+
+        <div class="glass-card-gradient feature-card animate-on-scroll">
+          <div class="feature-icon">🛡️</div>
+          <h3>Hỗ Trợ 24/7</h3>
+          <p>Đội ngũ chăm sóc khách hàng luôn sẵn sàng hỗ trợ bạn mọi lúc, mọi nơi qua điện thoại và email.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== STATS ========== -->
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-4 text-center">
+        <div class="animate-on-scroll">
+          <div style="font-size: 3rem; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">500K+</div>
+          <p style="color: var(--text-muted); font-size: 0.875rem;">Khách hàng tin tưởng</p>
+        </div>
+        <div class="animate-on-scroll">
+          <div style="font-size: 3rem; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">50+</div>
+          <p style="color: var(--text-muted); font-size: 0.875rem;">Đường bay nội địa</p>
+        </div>
+        <div class="animate-on-scroll">
+          <div style="font-size: 3rem; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">99.9%</div>
+          <p style="color: var(--text-muted); font-size: 0.875rem;">Tỉ lệ hài lòng</p>
+        </div>
+        <div class="animate-on-scroll">
+          <div style="font-size: 3rem; font-weight: 900; background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">24/7</div>
+          <p style="color: var(--text-muted); font-size: 0.875rem;">Hỗ trợ khách hàng</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== FOOTER ========== -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          ✈️ <span class="gradient-text">Skyways Travel</span>
+        </div>
+        <p>Nền tảng đặt vé máy bay trực tuyến hàng đầu Việt Nam. Chúng tôi kết nối bạn với hàng trăm chuyến bay mỗi ngày, giúp bạn tìm được vé máy bay giá tốt nhất.</p>
+        <div class="footer-social">
+          <a href="#" title="Facebook">📘</a>
+          <a href="#" title="Instagram">📸</a>
+          <a href="#" title="Twitter">🐦</a>
+          <a href="#" title="YouTube">📺</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên kết</h4>
+        <div class="footer-links">
+          <a href="/index.html">Trang chủ</a>
+          <a href="/search.html">Tìm chuyến bay</a>
+          <a href="/my-bookings.html">Đặt chỗ của tôi</a>
+          <a href="/login.html">Đăng nhập</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Hỗ trợ</h4>
+        <div class="footer-links">
+          <a href="#">Hướng dẫn đặt vé</a>
+          <a href="#">Câu hỏi thường gặp</a>
+          <a href="#">Chính sách hoàn vé</a>
+          <a href="#">Điều khoản sử dụng</a>
+        </div>
+      </div>
+      <div>
+        <h4 class="footer-title">Liên hệ</h4>
+        <div class="footer-links">
+          <a href="#">📞 1900-6868</a>
+          <a href="#">📧 support@skybooking.vn</a>
+          <a href="#">📍 123 Nguyễn Huệ, Q.1, TP.HCM</a>
+          <a href="#">🕐 24/7 hỗ trợ</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Skyways Travel. Tất cả quyền được bảo lưu.</p>
+      <p>Made with ❤️ in Vietnam</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    let globalAirports = [];
+
+    // Load airports for hero search form
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Set min date to today
+      const dateInput = document.getElementById('hero-date');
+      if (dateInput) {
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.min = today;
+        dateInput.value = today;
+      }
+
+      try {
+        const data = await apiGet('/api/airports');
+        globalAirports = data.airports || data || [];
+        const selects = document.querySelectorAll('.airport-select');
+        selects.forEach(select => {
+          globalAirports.forEach(airport => {
+            const option = document.createElement('option');
+            option.value = airport.id;
+            option.textContent = `${airport.code || airport.airport_code} - ${airport.name || airport.airport_name}`;
+            select.appendChild(option);
+          });
+        });
+      } catch (error) {
+        console.log('Could not load airports:', error.message);
+      }
+    });
+
+    function handleHeroSearch(e) {
+      e.preventDefault();
+      const departure = document.getElementById('hero-departure').value;
+      const arrival = document.getElementById('hero-arrival').value;
+      const date = document.getElementById('hero-date').value;
+
+      if (!departure || !arrival) {
+        showNotification('Vui lòng chọn sân bay đi và sân bay đến', 'warning');
+        return;
+      }
+      if (departure === arrival) {
+        showNotification('Sân bay đi và sân bay đến không được trùng nhau', 'warning');
+        return;
+      }
+
+      let url = `/search.html?departure_airport_id=${departure}&arrival_airport_id=${arrival}`;
+      if (date) url += `&date=${date}`;
+      window.location.href = url;
+    }
+
+    function searchRoute(depCode, arrCode) {
+      const dep = globalAirports.find(a => a.code === depCode || a.airport_code === depCode);
+      const arr = globalAirports.find(a => a.code === arrCode || a.airport_code === arrCode);
+      if(dep && arr) {
+          window.location.href = `/search.html?departure_airport_id=${dep.id}&arrival_airport_id=${arr.id}`;
+      } else {
+          window.location.href = '/search.html';
+      }
+    }
+  </script>
+
+</body>
+</html>
